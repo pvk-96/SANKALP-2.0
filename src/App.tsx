@@ -1,52 +1,13 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Hero } from './sections/Hero';
 import { ContentSections, RulesAndFaqPage } from './sections/ContentSections';
 import './styles/globals.css';
-import SwarmCursor from './components/reactbits/SwarmCursor';
-import MercuryMinimap from './components/ui/toc-minimap-mercury';
-import KineticGrid from './components/ui/kinetic-grid';
-import { gsap, prefersReducedMotion, ScrollTrigger } from './lib/motion';
-
-function DesktopSwarmCursor() {
-  const [enabled, setEnabled] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 761px) and (pointer: fine)');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setEnabled(query.matches && !reduce.matches);
-    query.addEventListener('change', update); reduce.addEventListener('change', update);
-    return () => { query.removeEventListener('change', update); reduce.removeEventListener('change', update); };
-  }, []);
-  return enabled ? <div className="swarm-layer" aria-hidden="true"><SwarmCursor count={60} size={1.1} color="#20211f" accentColor="#c6f04c" spread={24} swirl={0.06} speed={0.18} tail={0.06} trail={0.06} wander={0.06} depth={0.15} idle="hide" clickEffect="none" hideCursor={false} lightMode={true} dpr={undefined} children={undefined} style={undefined} /></div> : null;
-}
 
 function App() {
   const [path, setPath] = useState(() => typeof window === 'undefined' ? '/' : window.location.pathname);
   useEffect(() => { const onPopState = () => setPath(window.location.pathname); window.addEventListener('popstate', onPopState); return () => window.removeEventListener('popstate', onPopState); }, []);
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return;
-    const context = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>('main > section, .rules-page-intro, .rules-page-return');
-      sections.forEach((section) => {
-        gsap.fromTo(section,
-          { y: 44, autoAlpha: 0.82 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.9,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 88%',
-              once: true,
-            },
-          },
-        );
-      });
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    });
-    return () => context.revert();
-  }, [path]);
-  return <KineticGrid globalColor="default"><DesktopSwarmCursor /><MercuryMinimap />{path === '/rules' ? <RulesAndFaqPage /> : <main><Hero /><ContentSections /></main>}</KineticGrid>;
+  useEffect(() => { const refresh = () => { const sections = document.querySelectorAll<HTMLElement>('#main-content section'); sections.forEach((section) => { section.querySelectorAll<HTMLElement>('.section-kicker, .section-copy > p, .countdown-heading > p').forEach((el) => el.setAttribute('data-reveal', 'up')); section.querySelectorAll<HTMLElement>(':scope:not(.rules-section):not(.faq-section) h2').forEach((el) => el.setAttribute('data-split', 'words')); }); document.querySelectorAll<HTMLElement>('.rules-chapters').forEach((group) => { group.setAttribute('data-stagger', '90'); group.querySelectorAll<HTMLElement>(':scope > article').forEach((el) => el.setAttribute('data-reveal', 'up')); }); document.querySelectorAll<HTMLElement>('.hero__prize strong').forEach((el) => { el.setAttribute('data-count', '30000'); el.setAttribute('data-prefix', '₹'); el.setAttribute('data-suffix', '*'); }); document.querySelectorAll<HTMLElement>('a[href="#register"]').forEach((el) => { el.setAttribute('data-track', 'register'); el.setAttribute('data-track-location', el.closest('.registration-footer') ? 'footer' : 'nav'); }); const api = window as Window & { SankalpSpine?: { refresh: () => void }; SankalpScroll?: { refresh: () => void } }; api.SankalpSpine?.refresh(); api.SankalpScroll?.refresh(); }; const first = window.setTimeout(refresh, 50); const second = window.setTimeout(refresh, 400); return () => { window.clearTimeout(first); window.clearTimeout(second); }; }, [path]);
+  return <><a className="skip-link" href="#main-content">Skip to content</a>{path === '/rules' ? <main id="main-content"><RulesAndFaqPage /></main> : <main id="main-content"><Hero /><ContentSections /></main>}</>;
 }
 
 export default App;

@@ -92,7 +92,7 @@ const GlitchText = ({
 }) => {
   const rootRef = useRef(null);
   const charRefs = useRef([]);
-  const settings = { speed, offset, intensity, skew, flicker, enableShadows, shadowColors, burstDuration };
+  const settings = { speed, offset, intensity: rootRef.current?.closest('.creator-credit') ? intensity * 0.65 : intensity, skew, flicker, enableShadows, shadowColors, burstDuration };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
